@@ -1,0 +1,56 @@
+$kind: http-request
+url: "{{baseUrl}}/v1/users/register"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "username": "{{username}}",
+      "password": "{{password}}"
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        }
+      }
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      // Generate random user credentials using the Faker library
+      const randomUsername = pm.variables.replaceIn('{{$randomUserName}}');
+      const randomPassword = pm.variables.replaceIn('{{$randomPassword}}');
+
+      // Store them as collection variables so the request body and
+      // subsequent requests can access them later
+      pm.collectionVariables.set('username', randomUsername);
+      pm.collectionVariables.set('password', randomPassword);
+
+      console.log('Generated username:', randomUsername);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      // Verify the endpoint returns 201 Created
+      pm.test('Status code is 201', function () {
+          pm.response.to.have.status(201);
+      });
+
+      // Store the returned user ID so other requests can access it later
+      pm.test('Response contains a user id', function () {
+          const responseJson = pm.response.json();
+          pm.expect(responseJson).to.have.property('id');
+          pm.collectionVariables.set('userId', responseJson.id);
+          console.log('Stored userId:', responseJson.id);
+      });
+    language: text/javascript
+examples: ./.resources/Register a new user.resources/examples
+order: 1000

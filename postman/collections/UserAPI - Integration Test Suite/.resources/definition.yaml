@@ -1,0 +1,16 @@
+$kind: collection
+name: UserAPI - Integration Test Suite
+description: This is the description for the project, Vineet
+variables:
+  baseUrl: /
+  username: ""
+  password: ""
+  userId: ""
+auth:
+  - id: 5baece9e-b46a-49e9-8b20-00c20f105fe7
+    type: apikey
+    name: apikey auth
+    credentials:
+      key: X-API-Key
+      value: "{{apiKey}}"
+      in: header
